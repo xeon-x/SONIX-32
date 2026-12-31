@@ -1,0 +1,1841 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SONIX 32 — Mobile Studio DAW (32-Bit Float)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-studio: #0b0c10;
+      --bg-panel: #13151d;
+      --bg-card: #1a1d27;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --c-cyan: #00e5ff;
+      --c-coral: #ff3b5c;
+      --c-purple: #a855f7;
+      --c-amber: #f59e0b;
+      --c-emerald: #10b981;
+      --c-blue: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #050608;
+      color: #f4f4f8;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Sleek scrollbars */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      margin-top: -5px;
+      border: 2px solid #0b0c10;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+    }
+
+    /* Vertical Fader for Mix View */
+    input[type="range"].vertical-fader {
+      writing-mode: bt-lr;
+      -webkit-appearance: slider-vertical;
+      width: 24px;
+      height: 130px;
+    }
+
+    /* Frozen Track Frost Overlay */
+    .track-frozen {
+      background-image: linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(14, 165, 233, 0.08) 50%, rgba(125, 211, 252, 0.18) 100%);
+      backdrop-filter: blur(2px);
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.9); }
+    }
+    .recording-pulse { animation: pulseRec 0.9s infinite ease-in-out; }
+
+    textarea, input[type="text"], select { user-select: text; }
+
+    /* Track FX Particle Overlay Canvas */
+    .track-fx-canvas {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 0.75rem;
+    }
+  </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen w-full">
+
+  <!-- Mobile-First Studio Shell -->
+  <div id="appShell" class="relative w-full h-full sm:w-[460px] sm:h-[920px] sm:max-h-[97vh] bg-[#0b0c10] sm:rounded-[34px] sm:border sm:border-white/10 sm:shadow-2xl flex flex-col overflow-hidden">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-full bg-[#1e222e]/95 border border-white/15 text-xs font-semibold text-white shadow-xl opacity-0 transition-opacity duration-200 whitespace-nowrap">
+      Ready
+    </div>
+
+    <!-- ==========================================
+         TOP STUDIO HEADER (BandLab-Style Placement)
+    =========================================== -->
+    <header class="shrink-0 bg-[#101219] border-b border-white/10 px-3 pt-2.5 pb-2 z-20 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Left: Logo + Project Name + 32-Bit Float Badge -->
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#ff3b5c] via-[#a855f7] to-[#00e5ff] flex items-center justify-center shadow-lg shrink-0">
+            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12h3l3-8 4 16 3-8h7" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <input type="text" value="Late Night Session" aria-label="Project Title" class="bg-transparent text-sm font-extrabold tracking-tight text-white outline-none w-[128px] truncate focus:border-b focus:border-[#00e5ff]" />
+              <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[8px] font-mono-tech font-bold text-emerald-300 shrink-0">32-BIT</span>
+            </div>
+            <!-- Live CPU / RAM / Cloud Sync -->
+            <div class="flex items-center gap-2 mt-0.5 text-[9px] font-mono-tech">
+              <span class="text-white/45">CPU</span>
+              <span id="cpuVal" class="font-bold text-amber-400">68%</span>
+              <div class="w-10 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                <div id="cpuBar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 68%;"></div>
+              </div>
+              <span id="ramVal" class="text-white/60">412M</span>
+              <button onclick="toggleCloudSync()" id="cloudBadge" class="ml-1 flex items-center gap-1 text-emerald-400 hover:text-emerald-300">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+                <span>Synced</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Undo / Lyrics / Export (BandLab Top-Right Cluster) -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="showToast('Undo last action')" title="Undo" class="w-7 h-7 rounded-lg bg-[#1a1d27] hover:bg-[#252a38] flex items-center justify-center text-white/70 active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg>
+          </button>
+          <button onclick="openLyricsDrawer()" title="Lyrics & 9:16 Visualizer" class="w-7 h-7 rounded-lg bg-[#a855f7]/20 border border-[#a855f7]/40 flex items-center justify-center text-[#d8b4fe] active:scale-95 text-xs">
+            📝
+          </button>
+          <button onclick="openExportModal()" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-[#ff3b5c] to-[#f59e0b] text-[10px] font-bold text-white shadow-md active:scale-95">
+            Save
+          </button>
+        </div>
+      </div>
+
+      <!-- BandLab-Style Studio Utility Strip -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button onclick="toggleLiveMonitor()" id="btnMonitor" class="px-2 py-1 rounded-lg text-[9px] font-bold flex items-center gap-1 shrink-0 bg-[#1a1d27] border border-white/10 text-white/70 active:scale-95">
+          🎧 Monitor: OFF
+        </button>
+        <span id="micStatusBadge" class="px-2 py-1 rounded-lg text-[9px] font-bold flex items-center gap-1 shrink-0 bg-white/5 border border-white/10 text-white/50">
+          🎙 Mic: Standby
+        </span>
+        <button onclick="openTunerModal()" class="px-2 py-1 rounded-lg text-[9px] font-bold flex items-center gap-1 shrink-0 bg-[#1a1d27] border border-white/10 text-[#00e5ff] active:scale-95">
+          🎯 Tuner
+        </button>
+        <button onclick="toggleMetronome()" id="btnMetroTop" class="px-2 py-1 rounded-lg text-[9px] font-bold flex items-center gap-1 shrink-0 bg-[#1a1d27] border border-white/10 text-white/70 active:scale-95">
+          ⏱ Metro: OFF
+        </button>
+        <button onclick="toggleAutomationOverlay()" id="btnAutoOverlay" class="px-2 py-1 rounded-lg text-[9px] font-bold flex items-center gap-1 shrink-0 bg-[#1a1d27] border border-white/10 text-white/70 active:scale-95">
+          📈 Auto
+        </button>
+        <span class="px-2 py-1 rounded-lg text-[9px] font-bold shrink-0 bg-white/5 border border-dashed border-white/15 text-white/40">
+          🎹 Instruments: Soon
+        </span>
+      </div>
+    </header>
+
+    <!-- ==========================================
+         MAIN WORKSPACE AREA
+    =========================================== -->
+    <main class="relative flex-1 overflow-hidden flex flex-col bg-[#0b0c10]">
+
+      <!-- ============================
+           TAB 1: 32-TRACK TIMELINE (BandLab Layout)
+      ============================= -->
+      <section id="tab-tracks" class="tab-panel flex-1 flex flex-col overflow-hidden">
+        <!-- Compact BandLab-Style Ruler & Add Track Bar -->
+        <div class="shrink-0 flex items-center h-7 bg-[#13151d] border-b border-white/10 text-[9px] font-mono-tech text-white/55">
+          <div class="w-[152px] shrink-0 px-2 border-r border-white/10 flex items-center justify-between gap-1">
+            <button onclick="addTrack()" class="px-2 py-0.5 rounded bg-[#00e5ff] text-[#0b0c10] font-extrabold text-[9px] active:scale-95">
+              + Track (<span id="trackCountLabel">6</span>/32)
+            </button>
+            <span id="frozenCountBadge" class="text-sky-300 font-bold text-[8px]">0 ❄</span>
+          </div>
+          <div id="timelineRuler" class="flex-1 flex items-center justify-between px-2 cursor-pointer" onclick="scrubTimeline(event)">
+            <span>00:00</span><span>01:00</span><span>02:00</span><span>03:00</span><span>04:00</span>
+          </div>
+        </div>
+
+        <!-- Track List -->
+        <div class="relative flex-1 overflow-y-auto">
+          <div id="trackList" class="divide-y divide-white/5">
+            <!-- Populated by JS -->
+          </div>
+          <!-- Playhead overlay -->
+          <div class="pointer-events-none absolute top-0 bottom-0 left-[152px] right-0 overflow-hidden">
+            <div id="timelinePlayhead" class="absolute top-0 bottom-0 w-[2px] bg-white shadow-[0_0_10px_#00e5ff]" style="left: 0%;">
+              <div class="w-2.5 h-2.5 -ml-[4px] bg-[#00e5ff] rotate-45 -mt-1 rounded-[1px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtle Bottom Timeline Zoom Bar -->
+        <div class="shrink-0 bg-[#101219] border-t border-white/10 px-3 py-1 flex items-center justify-between text-[9px] font-mono-tech text-white/55">
+          <span>20:00 MAX LENGTH</span>
+          <div class="flex items-center gap-1.5">
+            <span>Zoom</span>
+            <input id="zoomSlider" type="range" min="1" max="20" value="4" oninput="updateTimelineRuler()" class="w-20" />
+            <span id="zoomLabel" class="text-[#00e5ff] font-bold w-6 text-right">4m</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================
+           TAB 2: AUTOPITCH, RETUNE & VOICE AI
+      ============================= -->
+      <section id="tab-autopitch" class="tab-panel hidden flex-1 flex-col p-2.5 overflow-y-auto space-y-2.5">
+        <!-- AutoPitch Effect Modes -->
+        <div class="bg-[#13151d] border border-white/10 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-white">AutoPitch Effects (BandLab Sorted)</span>
+            <span id="apActiveBadge" class="text-[9px] font-mono-tech text-[#00e5ff] font-bold">Classic</span>
+          </div>
+
+          <!-- BandLab Category Filter -->
+          <div id="apCategoryBar" class="flex items-center gap-1 overflow-x-auto pb-0.5">
+            <button onclick="setApCategory('All', this)" class="ap-cat-btn px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/50 shrink-0">All</button>
+            <button onclick="setApCategory('Essentials', this)" class="ap-cat-btn px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#1a1d27] text-white/65 border border-white/10 shrink-0">Essentials</button>
+            <button onclick="setApCategory('Hip Hop', this)" class="ap-cat-btn px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#1a1d27] text-white/65 border border-white/10 shrink-0">Hip Hop</button>
+            <button onclick="setApCategory('Hyperpop', this)" class="ap-cat-btn px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#1a1d27] text-white/65 border border-white/10 shrink-0">Hyperpop</button>
+            <button onclick="setApCategory('Sci-Fi', this)" class="ap-cat-btn px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#1a1d27] text-white/65 border border-white/10 shrink-0">Sci-Fi</button>
+          </div>
+
+          <!-- Categorized AutoPitch Presets Grid -->
+          <div id="apEffectsContainer" class="space-y-2 max-h-[168px] overflow-y-auto pr-0.5"></div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <select id="apKey" onchange="drawPitchCanvas()" class="bg-[#0b0c10] border border-white/15 rounded-lg px-2 py-1 text-xs font-mono-tech font-bold text-[#00e5ff] outline-none">
+              <option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option>
+              <option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option>
+              <option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option>
+            </select>
+            <select id="apScale" onchange="drawPitchCanvas()" class="flex-1 bg-[#0b0c10] border border-white/15 rounded-lg px-2 py-1 text-xs font-semibold text-white outline-none">
+              <option value="minor">Natural Minor</option>
+              <option value="major">Major</option>
+              <option value="chromatic">Chromatic</option>
+              <option value="pentatonic">R&amp;B Pentatonic</option>
+            </select>
+            <button onclick="previewPitchLine()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#00e5ff] to-[#3b82f6] text-[10px] font-bold text-[#0b0c10] active:scale-95 shrink-0">
+              ▶ Preview
+            </button>
+          </div>
+        </div>
+
+        <!-- Retune Pitch Canvas -->
+        <div class="bg-[#090a0e] border border-white/15 rounded-2xl overflow-hidden flex flex-col min-h-[210px]">
+          <div class="flex items-center justify-between px-3 py-1.5 bg-[#13151d] border-b border-white/10 text-[9px] font-mono-tech">
+            <span class="text-[#a855f7] font-bold">RETUNE CANVAS (DRAG BLOBS)</span>
+            <span id="pitchCanvasNoteReadout" class="text-white/70">Note: C4</span>
+          </div>
+          <div class="relative flex-1 w-full min-h-[180px]">
+            <canvas id="pitchCanvas" class="w-full h-full block touch-none cursor-ns-resize"></canvas>
+          </div>
+        </div>
+
+        <!-- Sliders: Tune Amount & Formant -->
+        <div class="grid grid-cols-2 gap-2 bg-[#13151d] border border-white/10 rounded-xl p-2.5">
+          <div>
+            <div class="flex justify-between text-[10px] mb-1">
+              <span class="text-white/60">Tune Amount</span>
+              <span id="retuneVal" class="font-mono-tech font-bold text-[#00e5ff]">65%</span>
+            </div>
+            <input id="retuneSlider" type="range" min="0" max="100" value="65" oninput="document.getElementById('retuneVal').textContent=this.value+'%';" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] mb-1">
+              <span class="text-white/60">Formant Shift</span>
+              <span id="formantVal" class="font-mono-tech font-bold text-[#ff3b5c]">0 st</span>
+            </div>
+            <input id="formantSlider" type="range" min="-12" max="12" value="0" oninput="document.getElementById('formantVal').textContent=(this.value>0?'+':'')+this.value+' st';" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Voice Cleaner & Denoise -->
+        <div class="bg-[#13151d] border border-emerald-500/30 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-emerald-300">Voice Cleaner &amp; Denoise</div>
+              <div class="text-[9px] text-white/50">Removes room hum, fan noise &amp; echo</div>
+            </div>
+            <button onclick="this.classList.toggle('bg-emerald-500'); this.classList.toggle('text-black'); this.textContent=this.textContent==='ON'?'OFF':'ON'; showToast('Voice Cleaner toggled');" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-black text-[10px] font-bold">ON</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[10px]">
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-white/60">Denoise</span><span class="font-mono-tech text-emerald-300" id="denoiseVal">58%</span></div>
+              <input type="range" min="0" max="100" value="58" oninput="document.getElementById('denoiseVal').textContent=this.value+'%'" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-white/60">De-Echo</span><span class="font-mono-tech text-emerald-300" id="deechoVal">35%</span></div>
+              <input type="range" min="0" max="100" value="35" oninput="document.getElementById('deechoVal').textContent=this.value+'%'" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Voice Changer (17 Styles) -->
+        <div class="bg-[#13151d] border border-[#a855f7]/30 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#d8b4fe]">AI Voice Changer (17 Styles)</span>
+            <span id="vcMixVal" class="text-[9px] font-mono-tech text-white/60">Mix: 0%</span>
+          </div>
+          <select id="voiceChangerSelect" onchange="showToast('Voice Changer: ' + this.value)" class="w-full bg-[#0b0c10] border border-white/15 rounded-lg px-2 py-1.5 text-xs font-semibold text-white outline-none">
+            <option>None (Bypass)</option>
+            <option>1. Warm Tenor</option><option>2. Bright Soprano</option><option>3. Dark Baritone</option>
+            <option>4. Gospel Choir</option><option>5. Chipmunk High</option><option>6. Deep Demon</option>
+            <option>7. Vintage Radio</option><option>8. Soft Whisper</option><option>9. Hyperpop Synth</option>
+            <option>10. Studio Podcaster</option><option>11. Lo-Fi Telephone</option><option>12. Alien Vocoder</option>
+            <option>13. Megaphone Live</option><option>14. Silky Alto</option><option>15. Cyber Android</option>
+            <option>16. Classic Crooner</option><option>17. Ethereal Angel</option>
+          </select>
+          <input type="range" min="0" max="100" value="0" oninput="document.getElementById('vcMixVal').textContent='Mix: '+this.value+'%'" class="w-full" />
+        </div>
+      </section>
+
+      <!-- ============================
+           TAB 3: FX RACK, PRESETS & AI GENERATOR
+      ============================= -->
+      <section id="tab-fx" class="tab-panel hidden flex-1 flex-col p-2.5 overflow-y-auto space-y-2.5">
+        <!-- AI FX Preset Generator -->
+        <div class="bg-gradient-to-br from-[#1a162b] to-[#13151d] border border-[#a855f7]/50 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#d8b4fe]">✨ AI FX Preset Generator</span>
+            <span class="text-[9px] text-white/45 font-mono-tech">PROMPT → CHAIN</span>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="aiPromptInput" type="text" placeholder="e.g., moody late night R&B with wide reverb" class="flex-1 bg-[#0b0c10] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#a855f7]" />
+            <button onclick="generateAiFxPreset()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#a855f7] to-[#ff3b5c] text-[10px] font-bold text-white shrink-0 active:scale-95">
+              Generate
+            </button>
+          </div>
+        </div>
+
+        <!-- One-Knob FX & Global Blend -->
+        <div class="grid grid-cols-2 gap-2 bg-[#13151d] border border-white/10 rounded-xl p-2.5">
+          <div>
+            <div class="flex justify-between text-[10px] mb-1">
+              <span class="text-white/60">One-Knob Polish</span>
+              <span id="oneKnobVal" class="font-mono-tech font-bold text-[#f59e0b]">45%</span>
+            </div>
+            <input type="range" min="0" max="100" value="45" oninput="document.getElementById('oneKnobVal').textContent=this.value+'%'" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] mb-1">
+              <span class="text-white/60">FX Dry/Wet Blend</span>
+              <span id="fxBlendVal" class="font-mono-tech font-bold text-[#00e5ff]">75%</span>
+            </div>
+            <input type="range" min="0" max="100" value="75" oninput="document.getElementById('fxBlendVal').textContent=this.value+'%'" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Audio Presets Library -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button onclick="applyAudioPreset('Clean R&B')" class="px-2.5 py-1.5 rounded-full bg-[#00e5ff]/20 border border-[#00e5ff]/50 text-[#00e5ff] text-[10px] font-bold whitespace-nowrap active:scale-95">Clean R&amp;B</button>
+          <button onclick="applyAudioPreset('Hard Trap')" class="px-2.5 py-1.5 rounded-full bg-[#ff3b5c]/20 border border-[#ff3b5c]/50 text-[#ff3b5c] text-[10px] font-bold whitespace-nowrap active:scale-95">Hard Trap</button>
+          <button onclick="applyAudioPreset('Lo-Fi Bedroom')" class="px-2.5 py-1.5 rounded-full bg-[#f59e0b]/20 border border-[#f59e0b]/50 text-[#fcd34d] text-[10px] font-bold whitespace-nowrap active:scale-95">Lo-Fi Bedroom</button>
+          <button onclick="applyAudioPreset('Pop Stack')" class="px-2.5 py-1.5 rounded-full bg-[#a855f7]/20 border border-[#a855f7]/50 text-[#d8b4fe] text-[10px] font-bold whitespace-nowrap active:scale-95">Pop Stack</button>
+          <button onclick="applyAudioPreset('Podcast')" class="px-2.5 py-1.5 rounded-full bg-[#10b981]/20 border border-[#10b981]/50 text-[#6ee7b7] text-[10px] font-bold whitespace-nowrap active:scale-95">Podcast</button>
+          <button onclick="applyAudioPreset('Dark Moody')" class="px-2.5 py-1.5 rounded-full bg-[#3b82f6]/20 border border-[#3b82f6]/50 text-[#93c5fd] text-[10px] font-bold whitespace-nowrap active:scale-95">Dark Moody</button>
+          <button onclick="applyAudioPreset('Crystal Air')" class="px-2.5 py-1.5 rounded-full bg-white/10 border border-white/30 text-white text-[10px] font-bold whitespace-nowrap active:scale-95">Crystal Air</button>
+        </div>
+
+        <!-- 12 Colorful FX Pedal Cards -->
+        <div id="fxPedalGrid" class="grid grid-cols-2 gap-2 pb-2">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ============================
+           TAB 4: MIX VIEW, AUTOMATION & MASTERING
+      ============================= -->
+      <section id="tab-mix" class="tab-panel hidden flex-1 flex-col p-2.5 overflow-y-auto space-y-2.5">
+        <!-- AI AutoMix & Automation Header -->
+        <div class="flex items-center justify-between gap-2 bg-[#13151d] border border-white/10 rounded-xl p-2">
+          <button onclick="runAiAutoMix()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#00e5ff] to-[#10b981] text-[#0b0c10] text-[10px] font-extrabold active:scale-95">
+            ✨ AI AutoMix Balance
+          </button>
+          <span class="text-[9px] font-mono-tech text-white/50">Pan + Levels Auto-Tuned</span>
+        </div>
+
+        <!-- Vertical Channel Strips (Horizontal scroll for up to 32 tracks) -->
+        <div class="bg-[#0e1015] border border-white/10 rounded-xl p-2 overflow-x-auto">
+          <div id="mixerStrips" class="flex gap-2 min-w-max">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Interactive SVG Automation Curve Editor -->
+        <div class="bg-[#13151d] border border-white/10 rounded-xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-[#f59e0b]">Automation Curve (Click Points)</span>
+            <select id="autoParamSelect" class="bg-[#0b0c10] border border-white/15 rounded px-2 py-0.5 text-[10px] text-white outline-none">
+              <option>Volume</option><option>Pan</option><option>FX Send</option>
+            </select>
+          </div>
+          <svg id="automationSvg" viewBox="0 0 320 80" class="w-full h-20 bg-[#090a0e] rounded-lg border border-white/10 cursor-pointer" onclick="addAutoPoint(event)">
+            <polyline id="autoLine" fill="none" stroke="#f59e0b" stroke-width="2.5" points="0,45 80,25 160,55 240,20 320,40" />
+            <g id="autoDots"></g>
+          </svg>
+        </div>
+
+        <!-- Free Mastering (4 Presets) -->
+        <div class="bg-[#13151d] border border-white/10 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-white">BandLab Mastering (8 Presets)</span>
+            <button onclick="this.textContent=this.textContent==='A: Master'?'B: Raw':'A: Master'; showToast('Toggled '+this.textContent);" class="px-2 py-0.5 rounded bg-white/10 text-[9px] font-mono-tech text-[#00e5ff]">A: Master</button>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[9px] font-mono-tech text-emerald-300/90 uppercase tracking-wider">Free Presets</div>
+            <div id="masterFreeGrid" class="grid grid-cols-4 gap-1.5"></div>
+            <div class="text-[9px] font-mono-tech text-[#d8b4fe] uppercase tracking-wider pt-0.5">Pro / Max Presets</div>
+            <div id="masterProGrid" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <div>
+              <div class="flex justify-between text-[10px] mb-1">
+                <span class="text-white/60">Intensity</span>
+                <span id="masterIntVal" class="font-mono-tech text-white font-bold">65%</span>
+              </div>
+              <input type="range" min="0" max="100" value="65" oninput="document.getElementById('masterIntVal').textContent=this.value+'%'" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] mb-1">
+                <span class="text-white/60">3-Band EQ</span>
+                <span id="masterEqVal" class="font-mono-tech text-[#00e5ff] font-bold">0 dB</span>
+              </div>
+              <input type="range" min="-6" max="6" value="0" oninput="document.getElementById('masterEqVal').textContent=(this.value>0?'+':'')+this.value+' dB'" class="w-full" />
+            </div>
+          </div>
+          <button onclick="showToast('Reference Matching profile applied to master bus')" class="w-full py-1.5 rounded-lg bg-[#0b0c10] border border-white/15 text-[10px] font-bold text-white/80 hover:border-[#00e5ff]/50 active:scale-95">
+            🎯 Reference Matching (Import Track)
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================
+           TAB 5: AI & UTILITY TOOLS
+      ============================= -->
+      <section id="tab-tools" class="tab-panel hidden flex-1 flex-col p-2.5 overflow-y-auto space-y-2.5">
+        <!-- Stem Splitter -->
+        <div class="bg-[#13151d] border border-white/10 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#00e5ff]">AI Stem Splitter (4 Free Stems)</span>
+            <button onclick="runStemSplit()" class="px-2.5 py-1 rounded-lg bg-[#00e5ff] text-[#0b0c10] text-[10px] font-bold active:scale-95">Split Track</button>
+          </div>
+          <div id="stemList" class="grid grid-cols-2 gap-1.5 text-[10px]">
+            <div class="p-2 rounded-lg bg-[#0b0c10] border border-white/10 flex justify-between"><span>🎤 Vocals</span><span class="text-emerald-400">Ready</span></div>
+            <div class="p-2 rounded-lg bg-[#0b0c10] border border-white/10 flex justify-between"><span>🥁 Drums</span><span class="text-emerald-400">Ready</span></div>
+            <div class="p-2 rounded-lg bg-[#0b0c10] border border-white/10 flex justify-between"><span>🔊 Bass</span><span class="text-emerald-400">Ready</span></div>
+            <div class="p-2 rounded-lg bg-[#0b0c10] border border-white/10 flex justify-between"><span>🎹 Other</span><span class="text-emerald-400">Ready</span></div>
+          </div>
+        </div>
+
+        <!-- Audio-to-MIDI -->
+        <div class="bg-[#13151d] border border-white/10 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#a855f7]">Audio-to-MIDI Converter</span>
+            <button onclick="runAudioToMidi()" class="px-2.5 py-1 rounded-lg bg-[#a855f7] text-white text-[10px] font-bold active:scale-95">Hum → MIDI</button>
+          </div>
+          <div id="midiOutput" class="h-10 rounded-lg bg-[#0b0c10] border border-white/10 flex items-center px-2 gap-1 overflow-hidden">
+            <span class="text-[9px] text-white/40 font-mono-tech">Tap "Hum → MIDI" to extract notes...</span>
+          </div>
+        </div>
+
+        <!-- SongStarter & Palette -->
+        <div class="bg-[#13151d] border border-white/10 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#f59e0b]">SongStarter &amp; Palette</span>
+            <button onclick="generateSongStarter()" class="px-2.5 py-1 rounded-lg bg-[#f59e0b] text-[#0b0c10] text-[10px] font-bold active:scale-95">New Idea</button>
+          </div>
+          <div id="songStarterBox" class="p-2 rounded-lg bg-[#0b0c10] border border-white/10 text-[11px] font-mono-tech text-white/85">
+            Mood: Midnight Trap • 138 BPM • F Minor • Chords: Fm - Db - Eb - Cm
+          </div>
+        </div>
+
+        <!-- VoiceTrainer -->
+        <div class="bg-[#13151d] border border-white/10 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#ff3b5c]">VoiceTrainer Warm-Up</span>
+            <button onclick="playWarmupScale()" class="px-2.5 py-1 rounded-lg bg-[#ff3b5c] text-white text-[10px] font-bold active:scale-95">▶ Run Guide</button>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div id="warmupBar" class="h-full bg-gradient-to-r from-[#ff3b5c] to-[#f59e0b] w-0 transition-all duration-300"></div>
+          </div>
+        </div>
+
+        <!-- Cloud Sync Settings -->
+        <div class="bg-[#13151d] border border-white/10 rounded-xl p-2.5 flex items-center justify-between text-xs">
+          <div>
+            <div class="font-bold text-white">Offline-First Cloud Sync</div>
+            <div class="text-[9px] text-white/45">Auto-backup only on Wi-Fi</div>
+          </div>
+          <input type="checkbox" checked onchange="showToast('Wi-Fi sync preference updated')" class="accent-[#10b981] w-4 h-4" />
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==========================================
+         BOTTOM TRANSPORT BAR
+    =========================================== -->
+    <div class="shrink-0 bg-[#0f1118] border-t border-white/10 px-4 py-2 flex items-center justify-between z-20">
+      <button onclick="rewindTrack()" title="Rewind" class="w-9 h-9 rounded-full bg-[#1a1d27] flex items-center justify-center text-white/80 active:scale-95">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+      </button>
+      <div id="transportTime" class="font-mono-tech text-xs font-bold text-[#00e5ff]">00:00.0</div>
+      <button id="btnPlay" onclick="togglePlay()" title="Play/Pause" class="w-11 h-11 rounded-full bg-white text-[#0b0c10] flex items-center justify-center shadow-[0_0_14px_rgba(255,255,255,0.25)] active:scale-95">
+        <svg id="iconPlay" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="iconPause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <button id="btnRec" onclick="toggleRecord()" title="Record" class="w-11 h-11 rounded-full bg-[#ff3b5c] text-white flex items-center justify-center shadow-[0_0_14px_rgba(255,59,92,0.4)] active:scale-95">
+        <span id="recDot" class="w-3.5 h-3.5 rounded-full bg-white block"></span>
+      </button>
+      <button onclick="openExportModal()" title="Export" class="w-9 h-9 rounded-full bg-[#1a1d27] flex items-center justify-center text-white/80 active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+      </button>
+    </div>
+
+    <!-- ==========================================
+         BOTTOM NAVIGATION BAR (5 TABS)
+    =========================================== -->
+    <nav class="shrink-0 grid grid-cols-5 bg-[#101219] border-t border-white/10 px-1 py-1.5 z-20">
+      <button onclick="switchTab('tracks')" data-tab="tracks" class="tab-btn py-1 rounded-lg text-[9px] font-bold flex flex-col items-center gap-0.5 text-[#00e5ff]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        Timeline
+      </button>
+      <button onclick="switchTab('autopitch')" data-tab="autopitch" class="tab-btn py-1 rounded-lg text-[9px] font-bold flex flex-col items-center gap-0.5 text-white/50">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 6-9 3 4"/></svg>
+        AutoPitch
+      </button>
+      <button onclick="switchTab('fx')" data-tab="fx" class="tab-btn py-1 rounded-lg text-[9px] font-bold flex flex-col items-center gap-0.5 text-white/50">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v18M6 8v8M18 6v12"/></svg>
+        FX &amp; AI
+      </button>
+      <button onclick="switchTab('mix')" data-tab="mix" class="tab-btn py-1 rounded-lg text-[9px] font-bold flex flex-col items-center gap-0.5 text-white/50">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/></svg>
+        Mix &amp; Master
+      </button>
+      <button onclick="switchTab('tools')" data-tab="tools" class="tab-btn py-1 rounded-lg text-[9px] font-bold flex flex-col items-center gap-0.5 text-white/50">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>
+        AI Tools
+      </button>
+    </nav>
+
+    <!-- ==========================================
+         MODALS: TUNER, LYRICS/9:16, EXPORT
+    =========================================== -->
+    <!-- Tuner Modal -->
+    <div id="tunerModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[300px] bg-[#13151d] border border-white/15 rounded-2xl p-4 text-center space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-extrabold text-[#00e5ff]">Built-in Tuner (440 Hz)</span>
+          <button onclick="closeTunerModal()" class="text-white/50 text-lg">&times;</button>
+        </div>
+        <div id="tunerNote" class="text-5xl font-extrabold font-mono-tech text-white">A4</div>
+        <div class="text-xs font-mono-tech text-emerald-400">0 cents • In Tune</div>
+        <button onclick="playTunerTone()" class="w-full py-2 rounded-xl bg-[#00e5ff] text-[#0b0c10] text-xs font-bold active:scale-95">Play A4 Reference</button>
+      </div>
+    </div>
+
+    <!-- Lyrics & 9:16 Visualizer Drawer Modal -->
+    <div id="lyricsModal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="w-full h-[80%] bg-[#13151d] border border-white/15 rounded-2xl p-3 flex flex-col gap-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-extrabold text-white">Smart Lyric Pad &amp; 9:16 Visualizer</span>
+          <button onclick="closeLyricsDrawer()" class="text-white/60 text-lg">&times;</button>
+        </div>
+        <div class="grid grid-cols-5 gap-2 flex-1 overflow-hidden">
+          <textarea id="lyricTextarea" oninput="syncLyrics()" class="col-span-3 bg-[#0b0c10] border border-white/10 rounded-xl p-2 text-xs text-white/90 outline-none resize-none">Late night session, 32-bit clean
+Stacking up the takes on a 6-inch screen
+No lag when we freeze, pure studio vibe</textarea>
+          <div class="col-span-2 rounded-xl overflow-hidden border border-white/20 bg-black relative">
+            <canvas id="vizCanvas" class="w-full h-full block"></canvas>
+            <div class="absolute top-1.5 left-1.5 px-1 py-0.5 rounded bg-black/70 text-[8px] font-mono-tech text-[#00e5ff]">9:16</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div id="exportModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[340px] bg-[#13151d] border border-white/15 rounded-2xl p-4 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-white">Import / Export Master</h3>
+          <button onclick="closeExportModal()" class="text-white/50 text-lg">&times;</button>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <label class="flex items-center justify-between p-2 rounded-xl bg-[#0b0c10] border border-[#00e5ff]/60"><span class="font-bold text-white">32-bit Float WAV</span><input type="radio" name="exportFmt" value="32-bit Float WAV" checked class="accent-[#00e5ff]" /></label>
+          <label class="flex items-center justify-between p-2 rounded-xl bg-[#0b0c10] border border-white/10"><span class="text-white/85">24-bit WAV (Streaming)</span><input type="radio" name="exportFmt" value="24-bit WAV" class="accent-[#00e5ff]" /></label>
+          <label class="flex items-center justify-between p-2 rounded-xl bg-[#0b0c10] border border-white/10"><span class="text-white/85">16-bit WAV / MP3 / M4A</span><input type="radio" name="exportFmt" value="16-bit WAV/MP3" class="accent-[#00e5ff]" /></label>
+          <label class="flex items-center justify-between p-2 rounded-xl bg-[#0b0c10] border border-white/10"><span class="text-white/85">MIDI Project File (.mid)</span><input type="radio" name="exportFmt" value="MIDI (.mid)" class="accent-[#00e5ff]" /></label>
+        </div>
+        <button onclick="confirmExport()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#ff3b5c] via-[#a855f7] to-[#00e5ff] text-xs font-extrabold text-white active:scale-95">
+          Bounce &amp; Export
+        </button>
+      </div>
+    </div>
+
+    <!-- BandLab-Style Track Options Menu (⋮) -->
+    <div id="trackMenuModal" class="hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end justify-center p-3" onclick="if(event.target===this) closeTrackMenu()">
+      <div class="w-full max-w-[400px] bg-[#13151d] border border-white/15 rounded-2xl p-3.5 shadow-2xl space-y-2.5">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="tmColorDot" class="w-3 h-3 rounded-full shrink-0"></span>
+            <h3 id="tmTitle" class="text-sm font-extrabold text-white truncate">Track Options</h3>
+          </div>
+          <button onclick="closeTrackMenu()" class="text-white/50 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+
+        <!-- BandLab-Style Quick Actions Grid -->
+        <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold">
+          <button onclick="tmRename()" class="p-2.5 rounded-xl bg-[#1a1d27] hover:bg-[#252a38] text-left flex items-center gap-2 text-white/90"><span>✏️</span> Rename</button>
+          <button onclick="tmToggleFreeze()" class="p-2.5 rounded-xl bg-[#1a1d27] hover:bg-[#252a38] text-left flex items-center gap-2 text-sky-300"><span>❄️</span> <span id="tmFreezeLabel">Freeze Track</span></button>
+          <button onclick="tmDuplicate()" class="p-2.5 rounded-xl bg-[#1a1d27] hover:bg-[#252a38] text-left flex items-center gap-2 text-white/90"><span>📄</span> Duplicate</button>
+          <button onclick="tmOpenFx()" class="p-2.5 rounded-xl bg-[#1a1d27] hover:bg-[#252a38] text-left flex items-center gap-2 text-[#00e5ff]"><span>🎛️</span> FX &amp; AutoPitch</button>
+          <button onclick="tmCycleColor()" class="p-2.5 rounded-xl bg-[#1a1d27] hover:bg-[#252a38] text-left flex items-center gap-2 text-white/90"><span>🎨</span> Track Color</button>
+          <button onclick="tmCycleFxVisual()" class="p-2.5 rounded-xl bg-[#1a1d27] hover:bg-[#252a38] text-left flex items-center gap-2 text-[#d8b4fe]"><span>✨</span> Visual FX</button>
+          <button onclick="tmExportStem()" class="p-2.5 rounded-xl bg-[#1a1d27] hover:bg-[#252a38] text-left flex items-center gap-2 text-emerald-300"><span>⬇️</span> Export Stem</button>
+          <button onclick="tmClearClip()" class="p-2.5 rounded-xl bg-[#1a1d27] hover:bg-[#252a38] text-left flex items-center gap-2 text-amber-300"><span>🧹</span> Clear Takes</button>
+        </div>
+
+        <button onclick="tmDelete()" class="w-full py-2 rounded-xl bg-[#ff3b5c]/15 border border-[#ff3b5c]/40 hover:bg-[#ff3b5c]/25 text-xs font-extrabold text-[#ff3b5c] flex items-center justify-center gap-1.5">
+          <span>🗑️</span> Delete Track
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==========================================
+       JS ENGINE & STATE
+  =========================================== -->
+  <script>
+    let audioCtx = null;
+    let isPlaying = false;
+    let isRecording = false;
+    let isMonitorOn = false;
+    let isMetroOn = false;
+    let showAutoOverlay = false;
+    let playSec = 0;
+    let playTimer = null;
+    let activeLyricLine = "Late night session, 32-bit clean";
+
+    // Real Microphone & Recording Engine State
+    let micStream = null;
+    let micSource = null;
+    let micAnalyser = null;
+    let monitorGain = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordingTrackIdx = 0;
+    let activePlaybackSources = [];
+    let activeTrackMenuIdx = -1;
+
+    // Animated Visual Particle Types matched to track colors
+    const fxTypes = [
+      { id: 'snowflakes', icon: '❄', label: 'Snow' },
+      { id: 'butterflies', icon: '🦋', label: 'Butterflies' },
+      { id: 'petals', icon: '🌸', label: 'Petals' },
+      { id: 'leaves', icon: '🍃', label: 'Leaves' },
+      { id: 'fireflies', icon: '✨', label: 'Fireflies' },
+      { id: 'rain', icon: '💧', label: 'Rain' },
+      { id: 'sparkles', icon: '★', label: 'Sparkles' },
+      { id: 'off', icon: '∅', label: 'Off' }
+    ];
+    const trackParticles = {};
+
+    const palette = ['#00e5ff', '#ff3b5c', '#a855f7', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#14b8a6'];
+    const tracks = [
+      { id: 1, name: 'Lead Vocal', color: '#00e5ff', vol: 0.90, pan: 0, muted: false, solo: false, armed: true, frozen: false, take: 'Take 1', takes: [{ name: 'Take 1', url: null, buffer: null, peaks: null }], fxType: 'snowflakes', cpu: 18 },
+      { id: 2, name: 'Harmony L', color: '#a855f7', vol: 0.65, pan: -40, muted: false, solo: false, armed: false, frozen: false, take: 'Take 1', takes: [{ name: 'Take 1', url: null, buffer: null, peaks: null }], fxType: 'petals', cpu: 12 },
+      { id: 3, name: 'Harmony R', color: '#ff3b5c', vol: 0.65, pan: 40, muted: false, solo: false, armed: false, frozen: false, take: 'Take 1', takes: [{ name: 'Take 1', url: null, buffer: null, peaks: null }], fxType: 'butterflies', cpu: 12 },
+      { id: 4, name: 'Ad-Libs', color: '#f59e0b', vol: 0.72, pan: 15, muted: false, solo: false, armed: false, frozen: false, take: 'Take 1', takes: [{ name: 'Take 1', url: null, buffer: null, peaks: null }], fxType: 'fireflies', cpu: 9 },
+      { id: 5, name: 'Beat Import', color: '#10b981', vol: 0.85, pan: 0, muted: false, solo: false, armed: false, frozen: false, take: 'Master', takes: [{ name: 'Master', url: null, buffer: null, peaks: null }], fxType: 'leaves', cpu: 5 },
+      { id: 6, name: 'Vocal Chop', color: '#3b82f6', vol: 0.60, pan: -20, muted: false, solo: false, armed: false, frozen: false, take: 'Take 1', takes: [{ name: 'Take 1', url: null, buffer: null, peaks: null }], fxType: 'rain', cpu: 8 }
+    ];
+
+    const fxPedals = [
+      { name: 'Noise Gate', param: 'Threshold', val: 38, color: '#10b981', active: true },
+      { name: 'AutoPitch', param: 'Amount', val: 65, color: '#00e5ff', active: true },
+      { name: 'Voice Cleaner', param: 'Denoise', val: 58, color: '#14b8a6', active: true },
+      { name: 'Compressor', param: 'Punch', val: 54, color: '#f59e0b', active: true },
+      { name: '3-Band EQ', param: 'Air', val: 62, color: '#3b82f6', active: true },
+      { name: 'De-Esser', param: 'Sibilance', val: 45, color: '#a855f7', active: true },
+      { name: 'Space Reverb', param: 'Mix', val: 36, color: '#ec4899', active: true },
+      { name: 'Ping-Pong Delay', param: 'Feedback', val: 28, color: '#ff3b5c', active: false },
+      { name: 'Chorus', param: 'Width', val: 40, color: '#6366f1', active: false },
+      { name: 'Saturation', param: 'Drive', val: 22, color: '#f97316', active: false },
+      { name: 'Stereo Widener', param: 'Spread', val: 50, color: '#22d3ee', active: true },
+      { name: 'Tape Stop', param: 'Speed', val: 15, color: '#eab308', active: false }
+    ];
+
+    // Pitch Canvas state
+    const noteNames = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const scales = { minor: [0,2,3,5,7,8,10], major: [0,2,4,5,7,9,11], chromatic: [0,1,2,3,4,5,6,7,8,9,10,11], pentatonic: [0,3,5,7,10] };
+    const pitchNotes = [{ x:0.06, w:0.15, midi:60 }, { x:0.25, w:0.13, midi:63 }, { x:0.42, w:0.17, midi:67 }, { x:0.63, w:0.13, midi:65 }, { x:0.80, w:0.15, midi:63 }];
+    let draggingNoteIdx = -1;
+
+    // Automation SVG points
+    let autoPoints = [{x:0,y:45},{x:80,y:25},{x:160,y:55},{x:240,y:20},{x:320,y:40}];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.opacity = '1';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.style.opacity = '0', 2200);
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => { p.classList.add('hidden'); p.classList.remove('flex'); });
+      const active = document.getElementById(`tab-${tab}`);
+      active.classList.remove('hidden'); active.classList.add('flex');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.className = b.getAttribute('data-tab') === tab
+          ? 'tab-btn py-1 rounded-lg text-[9px] font-bold flex flex-col items-center gap-0.5 text-[#00e5ff]'
+          : 'tab-btn py-1 rounded-lg text-[9px] font-bold flex flex-col items-center gap-0.5 text-white/50';
+      });
+      if (tab === 'autopitch') setTimeout(drawPitchCanvas, 30);
+      if (tab === 'mix') renderMixer();
+    }
+
+    // Tracks
+    function addTrack() {
+      if (tracks.length >= 32) { showToast('Max 32 tracks reached!'); return; }
+      const n = tracks.length + 1;
+      const fxDefault = fxTypes[n % (fxTypes.length - 1)].id;
+      tracks.push({
+        id: n, name: `Vocal Track ${n}`, color: palette[n % palette.length],
+        vol: 0.78, pan: 0, muted: false, solo: false, armed: false, frozen: false,
+        take: 'Take 1', takes: [{ name: 'Take 1', url: null, buffer: null, peaks: null }],
+        fxType: fxDefault, cpu: 6
+      });
+      renderTracks();
+      showToast(`Added Track ${n}/32`);
+    }
+
+    function armTrack(idx) {
+      tracks.forEach((t, i) => t.armed = (i === idx));
+      renderTracks();
+      showToast(`Armed: ${tracks[idx].name}`);
+    }
+
+    function cycleTrackFx(idx) {
+      const curIdx = fxTypes.findIndex(f => f.id === tracks[idx].fxType);
+      const next = fxTypes[(curIdx + 1) % fxTypes.length];
+      tracks[idx].fxType = next.id;
+      trackParticles[tracks[idx].id] = []; // reset particles for new effect
+      renderTracks();
+      showToast(`${tracks[idx].name} FX: ${next.icon} ${next.label}`);
+    }
+
+    function selectTake(idx, takeName) {
+      tracks[idx].take = takeName;
+      renderTracks();
+      showToast(`${tracks[idx].name}: Switched to ${takeName}`);
+    }
+
+    function toggleFreeze(idx) {
+      tracks[idx].frozen = !tracks[idx].frozen;
+      renderTracks();
+      showToast(tracks[idx].frozen
+        ? `❄ Froze ${tracks[idx].name} (CPU/RAM freed)`
+        : `Unfroze ${tracks[idx].name}`);
+    }
+
+    function updateCpu() {
+      const activeCpu = tracks.reduce((sum, t) => sum + (t.frozen ? 1 : (t.cpu || 6)), 0);
+      const cpuPct = Math.min(98, Math.max(4, activeCpu));
+      const frozenCount = tracks.filter(t => t.frozen).length;
+      const ramMb = Math.round(180 + tracks.length * 32 - frozenCount * 24);
+
+      const cpuVal = document.getElementById('cpuVal');
+      const cpuBar = document.getElementById('cpuBar');
+      const ramVal = document.getElementById('ramVal');
+      const frozenBadge = document.getElementById('frozenCountBadge');
+
+      if (cpuVal) {
+        cpuVal.textContent = `${cpuPct}%`;
+        cpuVal.className = cpuPct > 75 ? 'font-bold text-[#ff3b5c]' : (cpuPct > 45 ? 'font-bold text-amber-400' : 'font-bold text-emerald-400');
+      }
+      if (cpuBar) {
+        cpuBar.style.width = `${cpuPct}%`;
+        cpuBar.className = `h-full rounded-full transition-all duration-300 ${cpuPct > 75 ? 'bg-[#ff3b5c]' : (cpuPct > 45 ? 'bg-amber-400' : 'bg-emerald-400')}`;
+      }
+      if (ramVal) ramVal.textContent = `${Math.max(120, ramMb)}M`;
+      if (frozenBadge) frozenBadge.textContent = `${frozenCount} ❄`;
+    }
+
+    function updateTimelineRuler() {
+      const mins = parseInt(document.getElementById('zoomSlider').value, 10);
+      document.getElementById('zoomLabel').textContent = `${mins}m`;
+      const ruler = document.getElementById('timelineRuler');
+      if (!ruler) return;
+      const steps = 4;
+      let html = '';
+      for (let i = 0; i <= steps; i++) {
+        const totalSec = Math.round((mins * 60 * i) / steps);
+        const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        html += `<span>${m}:${s}</span>`;
+      }
+      ruler.innerHTML = html;
+    }
+
+    function scrubTimeline(e) {
+      const r = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const maxSec = parseInt(document.getElementById('zoomSlider').value, 10) * 60;
+      playSec = ratio * maxSec;
+      document.getElementById('timelinePlayhead').style.left = `${ratio * 100}%`;
+      updateTransportTime();
+    }
+
+    function toggleAutomationOverlay() {
+      showAutoOverlay = !showAutoOverlay;
+      const btn = document.getElementById('btnAutoOverlay');
+      if (btn) {
+        btn.className = showAutoOverlay
+          ? 'px-2 py-1 rounded-lg bg-[#f59e0b]/25 border border-[#f59e0b] text-[#f59e0b] font-bold active:scale-95'
+          : 'px-2 py-1 rounded-lg bg-[#1a1d27] border border-white/10 text-white/70 font-bold active:scale-95';
+      }
+      renderTracks();
+    }
+
+    function renderTracks() {
+      document.getElementById('trackCountLabel').textContent = tracks.length;
+      const list = document.getElementById('trackList');
+      list.innerHTML = '';
+      tracks.forEach((t, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-stretch h-[78px] bg-[#0e1015]';
+
+        const activeTake = t.takes.find(tk => tk.name === t.take) || t.takes[0];
+        const fxObj = fxTypes.find(f => f.id === t.fxType) || fxTypes[0];
+
+        // Build waveform bars from REAL recorded audio peaks if available, else clean placeholder
+        let bars = '';
+        if (activeTake && activeTake.peaks && activeTake.peaks.length > 0) {
+          bars = activeTake.peaks.map(p => {
+            const h = Math.max(8, Math.round(p * 88));
+            return `<span class="flex-1 rounded-full mx-[0.5px]" style="height:${h}%; background:${t.frozen ? '#7dd3fc' : t.color}; opacity:${t.muted ? 0.25 : 0.95};"></span>`;
+          }).join('');
+        } else {
+          for (let i = 0; i < 32; i++) {
+            const h = Math.round(14 + Math.abs(Math.sin(i * 0.6 + idx * 1.1)) * 55);
+            bars += `<span class="flex-1 rounded-full mx-[1px]" style="height:${h}%; background:${t.frozen ? '#7dd3fc' : t.color}; opacity:${t.muted ? 0.2 : 0.55};"></span>`;
+          }
+        }
+
+        const takeOptions = t.takes.map(tk =>
+          `<option value="${tk.name}" ${t.take === tk.name ? 'selected' : ''}>${tk.name}${tk.buffer ? ' ●' : ''}</option>`
+        ).join('');
+
+        row.innerHTML = `
+          <div class="w-[152px] shrink-0 p-1.5 border-r border-white/10 flex flex-col justify-between" style="background:linear-gradient(135deg, ${t.color}25 0%, #13151d 100%)">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-extrabold text-white truncate">${t.id}. ${t.name}</span>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button onclick="cycleTrackFx(${idx})" title="Visual FX: ${fxObj.label}" class="px-1 py-0.5 rounded text-[9px] bg-black/40 border border-white/10 hover:bg-black/70">${fxObj.icon}</button>
+                <button onclick="toggleFreeze(${idx})" title="Freeze Track" class="px-1 py-0.5 rounded text-[9px] ${t.frozen ? 'bg-sky-400/30 text-sky-200 border border-sky-300/60' : 'bg-black/30 text-white/60'}">❄</button>
+                <button onclick="openTrackMenu(${idx})" title="Track Options (⋮)" class="px-1 py-0.5 rounded text-[10px] font-extrabold bg-black/40 text-white/80 hover:bg-black/70 leading-none">⋮</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <select onchange="selectTake(${idx}, this.value)" class="bg-black/40 border border-white/10 rounded text-[8px] text-white/90 px-1 py-0.5 outline-none flex-1 min-w-0">
+                ${takeOptions}
+              </select>
+              <button onclick="armTrack(${idx})" title="Arm for Mic" class="w-4 h-4 rounded text-[7px] font-bold ${t.armed ? 'bg-[#ff3b5c] text-white ring-1 ring-white/60' : 'bg-black/40 text-white/60'}">●</button>
+              <button onclick="tracks[${idx}].muted=!tracks[${idx}].muted; renderTracks();" class="w-4 h-4 rounded text-[8px] font-bold ${t.muted?'bg-[#ff3b5c] text-white':'bg-black/40 text-white/70'}">M</button>
+              <button onclick="tracks[${idx}].solo=!tracks[${idx}].solo; renderTracks();" class="w-4 h-4 rounded text-[8px] font-bold ${t.solo?'bg-[#f59e0b] text-black':'bg-black/40 text-white/70'}">S</button>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-[8px] font-mono-tech text-white/50">V</span>
+              <input type="range" min="0" max="1" step="0.05" value="${t.vol}" oninput="tracks[${idx}].vol=parseFloat(this.value)" class="flex-1" />
+            </div>
+          </div>
+          <div class="flex-1 p-1.5 relative ${t.frozen ? 'track-frozen' : ''}">
+            <div class="w-full h-full rounded-xl border px-2 py-1 flex items-center justify-between relative overflow-hidden" style="border-color:${t.frozen?'#38bdf8':(t.armed && isRecording ? '#ff3b5c' : t.color+'70')}; background:${t.frozen?'rgba(56,189,248,0.1)':'rgba(255,255,255,0.03)'}">
+              ${bars}
+              <!-- Animated Track Visual Effect Overlay -->
+              <canvas class="track-fx-canvas" data-track-id="${t.id}"></canvas>
+              <!-- Live Mic Waveform Overlay when Recording on Armed Track -->
+              ${(t.armed && isRecording) ? `<canvas id="liveMicCanvas" class="track-fx-canvas z-10"></canvas>` : ''}
+              ${showAutoOverlay ? `<svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 40"><polyline fill="none" stroke="#f59e0b" stroke-width="1.5" points="0,25 30,10 60,30 100,15"/></svg>` : ''}
+              ${t.frozen ? `<span class="absolute inset-0 z-10 flex items-center justify-center bg-[#081320]/70 text-[9px] font-mono-tech font-bold text-sky-200">❄ 32-bit Stem Frozen</span>` : ''}
+            </div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+      updateCpu();
+    }
+    // Transport & Real Microphone Audio Engine
+    async function initMicrophone() {
+      ensureAudio();
+      if (micStream) return true;
+      const badge = document.getElementById('micStatusBadge');
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        });
+        micSource = audioCtx.createMediaStreamSource(micStream);
+        micAnalyser = audioCtx.createAnalyser();
+        micAnalyser.fftSize = 256;
+        monitorGain = audioCtx.createGain();
+        monitorGain.gain.value = isMonitorOn ? 0.85 : 0.0;
+
+        micSource.connect(micAnalyser);
+        micSource.connect(monitorGain);
+        monitorGain.connect(audioCtx.destination);
+
+        badge.textContent = '🎙 Mic: Live';
+        badge.className = 'px-2 py-1 rounded-lg text-[9px] font-bold flex items-center gap-1 shrink-0 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300';
+        return true;
+      } catch (err) {
+        badge.textContent = '🎙 Mic: Sim Mode';
+        badge.className = 'px-2 py-1 rounded-lg text-[9px] font-bold flex items-center gap-1 shrink-0 bg-amber-500/20 border border-amber-400/50 text-amber-300';
+        showToast('Mic blocked in preview frame — simulated mode active');
+        return false;
+      }
+    }
+
+    function stopRecordedPlayback() {
+      activePlaybackSources.forEach(src => {
+        try { src.stop(); } catch (_) {}
+      });
+      activePlaybackSources = [];
+    }
+
+    function startRecordedPlayback() {
+      stopRecordedPlayback();
+      ensureAudio();
+      const anySolo = tracks.some(t => t.solo);
+      tracks.forEach(t => {
+        if (t.muted || (anySolo && !t.solo)) return;
+        const activeTake = t.takes.find(tk => tk.name === t.take);
+        if (!activeTake || !activeTake.buffer) return;
+        const src = audioCtx.createBufferSource();
+        src.buffer = activeTake.buffer;
+        const g = audioCtx.createGain();
+        g.gain.value = t.vol;
+        src.connect(g);
+        g.connect(audioCtx.destination);
+        const offset = Math.min(playSec, Math.max(0, activeTake.buffer.duration - 0.05));
+        if (offset < activeTake.buffer.duration) {
+          src.start(0, offset);
+          activePlaybackSources.push(src);
+        }
+      });
+    }
+
+    function togglePlay() {
+      ensureAudio();
+      isPlaying = !isPlaying;
+      document.getElementById('iconPlay').classList.toggle('hidden', isPlaying);
+      document.getElementById('iconPause').classList.toggle('hidden', !isPlaying);
+      if (isPlaying) {
+        startRecordedPlayback();
+        playTimer = setInterval(() => {
+          playSec += 0.1;
+          const maxSec = parseInt(document.getElementById('zoomSlider').value, 10) * 60;
+          if (playSec >= maxSec) playSec = 0;
+          document.getElementById('timelinePlayhead').style.left = `${(playSec / maxSec) * 100}%`;
+          updateTransportTime();
+        }, 100);
+      } else {
+        clearInterval(playTimer);
+        stopRecordedPlayback();
+      }
+    }
+    function updateTransportTime() {
+      const m = Math.floor(playSec / 60);
+      const s = (playSec % 60).toFixed(1).padStart(4, '0');
+      document.getElementById('transportTime').textContent = `${String(m).padStart(2,'0')}:${s}`;
+    }
+    function rewindTrack() {
+      playSec = 0;
+      document.getElementById('timelinePlayhead').style.left = '0%';
+      updateTransportTime();
+      if (isPlaying) startRecordedPlayback();
+    }
+
+    function extractPeaks(audioBuffer, count = 48) {
+      const data = audioBuffer.getChannelData(0);
+      const step = Math.max(1, Math.floor(data.length / count));
+      const peaks = [];
+      for (let i = 0; i < count; i++) {
+        let max = 0;
+        const start = i * step;
+        for (let j = 0; j < step && start + j < data.length; j++) {
+          const val = Math.abs(data[start + j]);
+          if (val > max) max = val;
+        }
+        peaks.push(Math.min(1, max * 1.4));
+      }
+      return peaks;
+    }
+
+    async function toggleRecord() {
+      if (!isRecording) {
+        recordingTrackIdx = tracks.findIndex(t => t.armed);
+        if (recordingTrackIdx === -1) recordingTrackIdx = 0;
+        const ok = await initMicrophone();
+        isRecording = true;
+        document.getElementById('recDot').classList.add('recording-pulse');
+        renderTracks();
+
+        if (ok && micStream && window.MediaRecorder) {
+          recordedChunks = [];
+          try {
+            mediaRecorder = new MediaRecorder(micStream);
+            mediaRecorder.ondataavailable = e => {
+              if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+            };
+            mediaRecorder.onstop = async () => {
+              try {
+                const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                const url = URL.createObjectURL(blob);
+                const arrayBuf = await blob.arrayBuffer();
+                const decoded = await audioCtx.decodeAudioData(arrayBuf);
+                const peaks = extractPeaks(decoded, 48);
+                const tr = tracks[recordingTrackIdx];
+                const newTakeName = `Take ${tr.takes.length + 1}`;
+                tr.takes.push({ name: newTakeName, url, buffer: decoded, peaks });
+                tr.take = newTakeName;
+                renderTracks();
+                showToast(`Saved real take: ${newTakeName} (${decoded.duration.toFixed(1)}s)`);
+              } catch (e) {
+                showToast('Could not decode audio take');
+              }
+            };
+            mediaRecorder.start();
+            showToast(`Recording LIVE on ${tracks[recordingTrackIdx].name}...`);
+          } catch (e) {
+            showToast(`Sim recording on ${tracks[recordingTrackIdx].name}...`);
+          }
+        } else {
+          showToast(`Sim recording on ${tracks[recordingTrackIdx].name}...`);
+        }
+        if (!isPlaying) togglePlay();
+      } else {
+        isRecording = false;
+        document.getElementById('recDot').classList.remove('recording-pulse');
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        } else {
+          // Simulated fallback take waveform
+          const tr = tracks[recordingTrackIdx];
+          const newTakeName = `Take ${tr.takes.length + 1}`;
+          const simPeaks = Array.from({ length: 48 }, () => 0.15 + Math.random() * 0.78);
+          tr.takes.push({ name: newTakeName, url: null, buffer: null, peaks: simPeaks });
+          tr.take = newTakeName;
+          showToast(`Saved simulated ${newTakeName}`);
+        }
+        renderTracks();
+      }
+    }
+
+    async function toggleLiveMonitor() {
+      isMonitorOn = !isMonitorOn;
+      if (isMonitorOn && !micStream) await initMicrophone();
+      if (monitorGain && audioCtx) {
+        monitorGain.gain.setTargetAtTime(isMonitorOn ? 0.85 : 0.0, audioCtx.currentTime, 0.02);
+      }
+      const b = document.getElementById('btnMonitor');
+      b.textContent = isMonitorOn ? '🎧 Monitor: ON (3.5mm)' : '🎧 Monitor: OFF';
+      b.className = isMonitorOn
+        ? 'px-2 py-1 rounded-lg text-[9px] font-bold flex items-center gap-1 shrink-0 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300'
+        : 'px-2 py-1 rounded-lg text-[9px] font-bold flex items-center gap-1 shrink-0 bg-[#1a1d27] border border-white/10 text-white/70';
+      showToast(isMonitorOn ? 'Zero-latency wired monitoring ON' : 'Monitoring OFF');
+    }
+    function toggleMetronome() {
+      isMetroOn = !isMetroOn;
+      const b = document.getElementById('btnMetroTop');
+      b.textContent = isMetroOn ? '⏱ Metro: ON' : '⏱ Metro: OFF';
+      b.className = isMetroOn
+        ? 'px-2 py-1 rounded-lg text-[9px] font-bold flex items-center gap-1 shrink-0 bg-[#f59e0b]/20 border border-[#f59e0b]/50 text-[#f59e0b]'
+        : 'px-2 py-1 rounded-lg text-[9px] font-bold flex items-center gap-1 shrink-0 bg-[#1a1d27] border border-white/10 text-white/70';
+    }
+    function toggleCloudSync() { showToast('Project synced to cloud (Wi-Fi only)'); }
+
+    // BandLab AutoPitch effects sorted by BandLab's exact 4 categories
+    const bandlabAutoPitch = [
+      {
+        category: 'Essentials',
+        items: [
+          { name: 'Classic', amt: 65, formant: 0, tier: 'Free' },
+          { name: 'Duet', amt: 55, formant: 4, tier: 'Free' },
+          { name: 'Big Harmony', amt: 72, formant: 2, tier: 'Free' },
+          { name: 'Simulacrum', amt: 60, formant: -2, tier: 'Free' },
+          { name: 'Natural', amt: 32, formant: 0, tier: 'Pro' },
+          { name: 'Third', amt: 58, formant: -3, tier: 'Pro' }
+        ]
+      },
+      {
+        category: 'Hip Hop',
+        items: [
+          { name: 'Modern Rap', amt: 88, formant: -5, tier: 'Free' },
+          { name: 'Stone', amt: 74, formant: 5, tier: 'Pro' },
+          { name: 'Yummy', amt: 82, formant: -6, tier: 'Pro' },
+          { name: 'Play Card', amt: 90, formant: 1, tier: 'Pro' }
+        ]
+      },
+      {
+        category: 'Hyperpop',
+        items: [
+          { name: 'Ultrashift', amt: 96, formant: 6, tier: 'Pro' },
+          { name: 'Hyper', amt: 95, formant: 4, tier: 'Pro' },
+          { name: 'Bitz', amt: 92, formant: 7, tier: 'Pro' }
+        ]
+      },
+      {
+        category: 'Sci-Fi',
+        items: [
+          { name: 'Robot', amt: 100, formant: 0, tier: 'Free' },
+          { name: 'Futurescape', amt: 78, formant: 3, tier: 'Pro' },
+          { name: 'Krafty', amt: 84, formant: -2, tier: 'Pro' },
+          { name: 'Gorgon', amt: 86, formant: -8, tier: 'Pro' }
+        ]
+      }
+    ];
+    let activeApCategory = 'All';
+    let activeApName = 'Classic';
+
+    // BandLab Mastering presets sorted in BandLab's exact order (4 Free + 4 Pro/Max)
+    const bandlabMastering = {
+      free: ['Universal', 'Fire', 'Clarity', 'Tape'],
+      pro: ['Natural', 'Spatial', 'Cinematic', 'Punch']
+    };
+    let activeMasterPreset = 'Universal';
+
+    function setApCategory(cat, btn) {
+      activeApCategory = cat;
+      document.querySelectorAll('.ap-cat-btn').forEach(b => {
+        b.className = 'ap-cat-btn px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#1a1d27] text-white/65 border border-white/10 shrink-0';
+      });
+      if (btn) {
+        btn.className = 'ap-cat-btn px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/50 shrink-0';
+      }
+      renderAutoPitchEffects();
+    }
+
+    function renderAutoPitchEffects() {
+      const box = document.getElementById('apEffectsContainer');
+      if (!box) return;
+      box.innerHTML = '';
+      const groups = activeApCategory === 'All'
+        ? bandlabAutoPitch
+        : bandlabAutoPitch.filter(g => g.category === activeApCategory);
+
+      groups.forEach(group => {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-1';
+        const header = document.createElement('div');
+        header.className = 'text-[9px] font-mono-tech uppercase tracking-wider text-white/45';
+        header.textContent = group.category;
+        sec.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-3 gap-1.5';
+        group.items.forEach(item => {
+          const isSel = item.name === activeApName;
+          const btn = document.createElement('button');
+          btn.className = isSel
+            ? 'ap-mode-btn py-1.5 px-1.5 rounded-lg text-[10px] font-bold bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/60 truncate'
+            : 'ap-mode-btn py-1.5 px-1.5 rounded-lg text-[10px] font-bold bg-[#1a1d27] text-white/75 border border-white/10 hover:border-white/25 truncate';
+          btn.title = `${item.name} (${group.category} • ${item.tier})`;
+          btn.textContent = item.name;
+          btn.onclick = () => setApMode(item.name, item.amt, btn, item.formant);
+          grid.appendChild(btn);
+        });
+        sec.appendChild(grid);
+        box.appendChild(sec);
+      });
+    }
+
+    // AutoPitch & Canvas
+    function setApMode(name, amt, btn, formant = 0) {
+      activeApName = name;
+      renderAutoPitchEffects();
+      document.getElementById('apActiveBadge').textContent = name;
+      document.getElementById('retuneSlider').value = amt;
+      document.getElementById('retuneVal').textContent = amt + '%';
+      const fSlider = document.getElementById('formantSlider');
+      if (fSlider) {
+        fSlider.value = formant;
+        document.getElementById('formantVal').textContent = (formant > 0 ? '+' : '') + formant + ' st';
+      }
+      showToast(`AutoPitch: ${name}`);
+    }
+    function previewPitchLine() {
+      ensureAudio(); const now = audioCtx.currentTime;
+      pitchNotes.forEach((n, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (n.midi - 69)/12);
+        g.gain.setValueAtTime(0.001, now + i*0.2); g.gain.linearRampToValueAtTime(0.25, now + i*0.2 + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + i*0.2 + 0.19);
+        o.connect(g); g.connect(audioCtx.destination); o.start(now + i*0.2); o.stop(now + i*0.2 + 0.2);
+      });
+    }
+
+    // FX Rack & AI Generator
+    function renderFx() {
+      const g = document.getElementById('fxPedalGrid'); g.innerHTML = '';
+      fxPedals.forEach((p, idx) => {
+        const d = document.createElement('div');
+        d.className = 'rounded-xl p-2 border flex flex-col gap-1.5';
+        d.style.background = p.active ? `linear-gradient(145deg, ${p.color}20 0%, #13151d 100%)` : '#111319';
+        d.style.borderColor = p.active ? `${p.color}70` : 'rgba(255,255,255,0.08)';
+        d.innerHTML = `
+          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-white truncate">${p.name}</span>
+          <button onclick="fxPedals[${idx}].active=!fxPedals[${idx}].active; renderFx();" class="px-1.5 py-0.5 rounded text-[8px] font-bold ${p.active?'text-black':'bg-white/10 text-white/40'}" style="${p.active?'background:'+p.color:''}">${p.active?'ON':'OFF'}</button></div>
+          <div class="flex justify-between text-[9px] text-white/60"><span>${p.param}</span><span class="font-mono-tech text-white">${p.val}%</span></div>
+          <input type="range" min="0" max="100" value="${p.val}" oninput="fxPedals[${idx}].val=this.value; this.previousElementSibling.lastElementChild.textContent=this.value+'%';" class="w-full" />
+        `;
+        g.appendChild(d);
+      });
+    }
+    function applyAudioPreset(name) {
+      if (name === 'Hard Trap') { fxPedals[1].val = 96; fxPedals[3].val = 75; fxPedals[6].val = 42; }
+      else if (name === 'Lo-Fi Bedroom') { fxPedals[4].val = 25; fxPedals[9].active = true; fxPedals[9].val = 65; }
+      else if (name === 'Pop Stack') { fxPedals[1].val = 55; fxPedals[8].active = true; fxPedals[10].val = 75; }
+      else { fxPedals[1].val = 65; fxPedals[6].val = 45; }
+      renderFx(); showToast(`Applied "${name}" preset`);
+    }
+    function generateAiFxPreset() {
+      const p = document.getElementById('aiPromptInput').value.toLowerCase();
+      if (p.includes('reverb') || p.includes('wide')) { fxPedals[6].active = true; fxPedals[6].val = 80; fxPedals[10].active = true; fxPedals[10].val = 85; }
+      if (p.includes('hard') || p.includes('trap')) { fxPedals[1].val = 95; fxPedals[3].val = 80; }
+      if (p.includes('soft') || p.includes('r&b')) { fxPedals[1].val = 40; fxPedals[6].val = 55; }
+      renderFx(); showToast('AI built & applied custom FX chain!');
+    }
+
+    // Mix View & Automation
+    function renderMixer() {
+      const c = document.getElementById('mixerStrips'); c.innerHTML = '';
+      tracks.forEach((t, i) => {
+        const s = document.createElement('div');
+        s.className = 'w-[66px] shrink-0 bg-[#13151d] border border-white/10 rounded-xl p-1.5 flex flex-col items-center gap-1.5';
+        s.innerHTML = `
+          <div class="w-full text-center text-[9px] font-bold truncate" style="color:${t.color}">${t.id}. ${t.name}</div>
+          <input type="range" min="0" max="1" step="0.05" value="${t.vol}" oninput="tracks[${i}].vol=parseFloat(this.value)" class="vertical-fader" />
+          <div class="text-[8px] font-mono-tech text-white/60">${Math.round(t.vol * 100)}%</div>
+        `;
+        c.appendChild(s);
+      });
+    }
+
+    function runAiAutoMix() {
+      tracks.forEach((t, i) => {
+        t.vol = Math.min(0.95, Math.max(0.45, i === 0 ? 0.88 : 0.65 - (i % 3) * 0.08));
+        t.pan = i === 0 ? 0 : ((i % 2 === 0 ? 1 : -1) * Math.min(55, i * 14));
+      });
+      renderMixer();
+      renderTracks();
+      showToast('AI AutoMix balanced track levels & panning');
+    }
+
+    function renderAutoSvg() {
+      const line = document.getElementById('autoLine');
+      const dots = document.getElementById('autoDots');
+      if (!line || !dots) return;
+      line.setAttribute('points', autoPoints.map(p => `${p.x},${p.y}`).join(' '));
+      dots.innerHTML = autoPoints.map((p, idx) =>
+        `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#f59e0b" stroke="#0b0c10" stroke-width="1.5" data-idx="${idx}" />`
+      ).join('');
+    }
+
+    function addAutoPoint(e) {
+      const svg = document.getElementById('automationSvg');
+      if (!svg) return;
+      const r = svg.getBoundingClientRect();
+      const x = Math.round(((e.clientX - r.left) / r.width) * 320);
+      const y = Math.round(Math.max(8, Math.min(72, ((e.clientY - r.top) / r.height) * 80)));
+      autoPoints.push({ x, y });
+      autoPoints.sort((a, b) => a.x - b.x);
+      renderAutoSvg();
+      showToast('Added automation node');
+    }
+
+    function drawPitchCanvas() {
+      const canvas = document.getElementById('pitchCanvas');
+      if (!canvas) return;
+      const r = canvas.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      canvas.width = Math.round(r.width);
+      canvas.height = Math.round(r.height);
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const keyOffset = parseInt(document.getElementById('apKey')?.value || '0', 10);
+      const scaleKey = document.getElementById('apScale')?.value || 'minor';
+      const scaleIntervals = scales[scaleKey] || scales.minor;
+
+      const minMidi = 54, maxMidi = 76;
+      const rows = maxMidi - minMidi + 1;
+      const rowH = canvas.height / rows;
+
+      for (let i = 0; i < rows; i++) {
+        const midi = maxMidi - i;
+        const pc = ((midi - keyOffset) % 12 + 12) % 12;
+        const inScale = scaleIntervals.includes(pc);
+        ctx.fillStyle = inScale ? 'rgba(0, 229, 255, 0.06)' : 'rgba(255, 255, 255, 0.02)';
+        ctx.fillRect(0, i * rowH, canvas.width, rowH);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.beginPath();
+        ctx.moveTo(0, i * rowH);
+        ctx.lineTo(canvas.width, i * rowH);
+        ctx.stroke();
+      }
+
+      pitchNotes.forEach((n, idx) => {
+        const x = n.x * canvas.width;
+        const w = n.w * canvas.width;
+        const y = (maxMidi - n.midi) * rowH;
+        const isDrag = idx === draggingNoteIdx;
+        ctx.fillStyle = isDrag ? '#00e5ff' : '#a855f7';
+        ctx.beginPath();
+        ctx.roundRect(x, y + 1, w, Math.max(8, rowH - 2), 6);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px JetBrains Mono, monospace';
+        const label = noteNames[n.midi % 12] + Math.floor(n.midi / 12 - 1);
+        ctx.fillText(label, x + 5, y + Math.max(9, rowH - 4));
+      });
+    }
+
+    function setupPitchEvents() {
+      const canvas = document.getElementById('pitchCanvas');
+      if (!canvas) return;
+
+      const getIdxAt = (clientX, clientY) => {
+        const r = canvas.getBoundingClientRect();
+        const nx = (clientX - r.left) / r.width;
+        const minMidi = 54, maxMidi = 76;
+        const rowH = r.height / (maxMidi - minMidi + 1);
+        const ny = clientY - r.top;
+        return pitchNotes.findIndex(n => {
+          const y = (maxMidi - n.midi) * rowH;
+          return nx >= n.x && nx <= n.x + n.w && ny >= y - 4 && ny <= y + rowH + 4;
+        });
+      };
+
+      canvas.onpointerdown = (e) => {
+        draggingNoteIdx = getIdxAt(e.clientX, e.clientY);
+        if (draggingNoteIdx >= 0) {
+          canvas.setPointerCapture(e.pointerId);
+          drawPitchCanvas();
+        }
+      };
+
+      canvas.onpointermove = (e) => {
+        if (draggingNoteIdx < 0) return;
+        const r = canvas.getBoundingClientRect();
+        const minMidi = 54, maxMidi = 76;
+        const rowH = r.height / (maxMidi - minMidi + 1);
+        const ny = e.clientY - r.top;
+        const midi = Math.max(minMidi, Math.min(maxMidi, Math.round(maxMidi - ny / rowH)));
+        pitchNotes[draggingNoteIdx].midi = midi;
+        const readout = document.getElementById('pitchCanvasNoteReadout');
+        if (readout) readout.textContent = `Note: ${noteNames[midi % 12]}${Math.floor(midi / 12 - 1)}`;
+        drawPitchCanvas();
+      };
+
+      canvas.onpointerup = () => {
+        draggingNoteIdx = -1;
+        drawPitchCanvas();
+      };
+    }
+
+    function renderMasteringPresets() {
+      const freeGrid = document.getElementById('masterFreeGrid');
+      const proGrid = document.getElementById('masterProGrid');
+      if (!freeGrid || !proGrid) return;
+
+      const buildBtn = (name, isPro) => {
+        const active = name === activeMasterPreset;
+        const btn = document.createElement('button');
+        btn.className = active
+          ? (isPro
+              ? 'master-btn py-2 rounded-lg text-[10px] font-bold bg-[#a855f7]/25 border border-[#a855f7] text-[#e9d5ff]'
+              : 'master-btn py-2 rounded-lg text-[10px] font-bold bg-[#00e5ff]/20 border border-[#00e5ff] text-[#00e5ff]')
+          : 'master-btn py-2 rounded-lg text-[10px] font-bold bg-[#1a1d27] border border-white/10 text-white/70 hover:border-white/25';
+        btn.textContent = name;
+        btn.onclick = () => selectMaster(name);
+        return btn;
+      };
+
+      freeGrid.innerHTML = '';
+      proGrid.innerHTML = '';
+      bandlabMastering.free.forEach(n => freeGrid.appendChild(buildBtn(n, false)));
+      bandlabMastering.pro.forEach(n => proGrid.appendChild(buildBtn(n, true)));
+    }
+
+    function selectMaster(name) {
+      activeMasterPreset = name;
+      renderMasteringPresets();
+      showToast(`Mastering preset: ${name}`);
+    }
+
+    // AI Tools
+    function runStemSplit() { showToast('Split complete: Vocals, Drums, Bass & Other ready!'); }
+    function runAudioToMidi() {
+      const box = document.getElementById('midiOutput'); box.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const b = document.createElement('span');
+        b.className = 'h-4 rounded bg-[#a855f7] inline-block';
+        b.style.width = (12 + Math.random()*18) + 'px';
+        b.style.marginTop = (Math.random()*12 - 6) + 'px';
+        box.appendChild(b);
+      }
+      showToast('Converted hummed melody to MIDI notes!');
+    }
+    function generateSongStarter() {
+      const ideas = [
+        'Mood: Midnight Trap • 138 BPM • F Minor • Fm - Db - Eb - Cm',
+        'Mood: Warm Afro-R&B • 104 BPM • G Minor • Gm - Cm - Eb - D',
+        'Mood: Dreamy Lo-Fi • 86 BPM • C Major • Cmaj7 - Am7 - Fmaj7 - G'
+      ];
+      document.getElementById('songStarterBox').textContent = ideas[Math.floor(Math.random() * ideas.length)];
+    }
+    function playWarmupScale() {
+      ensureAudio(); const bar = document.getElementById('warmupBar'); bar.style.width = '100%';
+      const freqs = [261.6, 293.7, 329.6, 349.2, 392.0];
+      freqs.forEach((f, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = f; g.gain.setValueAtTime(0.18, audioCtx.currentTime + i*0.2); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i*0.2 + 0.18);
+        o.connect(g); g.connect(audioCtx.destination); o.start(audioCtx.currentTime + i*0.2); o.stop(audioCtx.currentTime + i*0.2 + 0.2);
+      });
+      setTimeout(() => bar.style.width = '0%', 1200);
+    }
+
+    // Modals & Visualizer
+    function openTunerModal() { document.getElementById('tunerModal').classList.remove('hidden'); }
+    function closeTunerModal() { document.getElementById('tunerModal').classList.add('hidden'); }
+    function playTunerTone() { ensureAudio(); const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 440; g.gain.setValueAtTime(0.2, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.85); }
+    function openLyricsDrawer() { document.getElementById('lyricsModal').classList.remove('hidden'); }
+    function closeLyricsDrawer() { document.getElementById('lyricsModal').classList.add('hidden'); }
+    function syncLyrics() { activeLyricLine = document.getElementById('lyricTextarea').value.split('\n')[0] || 'SONIX 32'; }
+    function openExportModal() { document.getElementById('exportModal').classList.remove('hidden'); }
+    function closeExportModal() { document.getElementById('exportModal').classList.add('hidden'); }
+    function confirmExport() { const f = document.querySelector('input[name="exportFmt"]:checked').value; closeExportModal(); showToast(`Exporting ${f}...`); }
+
+    // BandLab-Style Track Options Menu (⋮)
+    function openTrackMenu(idx) {
+      activeTrackMenuIdx = idx;
+      const t = tracks[idx];
+      if (!t) return;
+      document.getElementById('tmTitle').textContent = `${t.id}. ${t.name}`;
+      document.getElementById('tmColorDot').style.background = t.color;
+      document.getElementById('tmFreezeLabel').textContent = t.frozen ? 'Unfreeze Track' : 'Freeze Track';
+      document.getElementById('trackMenuModal').classList.remove('hidden');
+    }
+    function closeTrackMenu() {
+      document.getElementById('trackMenuModal').classList.add('hidden');
+      activeTrackMenuIdx = -1;
+    }
+    function tmRename() {
+      const idx = activeTrackMenuIdx;
+      if (idx < 0) return;
+      const t = tracks[idx];
+      const next = window.prompt('Rename track:', t.name);
+      if (next && next.trim()) {
+        t.name = next.trim();
+        renderTracks();
+        showToast(`Renamed to "${t.name}"`);
+      }
+      closeTrackMenu();
+    }
+    function tmToggleFreeze() {
+      const idx = activeTrackMenuIdx;
+      closeTrackMenu();
+      if (idx >= 0) toggleFreeze(idx);
+    }
+    function tmDuplicate() {
+      const idx = activeTrackMenuIdx;
+      if (idx < 0) return;
+      if (tracks.length >= 32) { showToast('Max 32 tracks reached!'); closeTrackMenu(); return; }
+      const src = tracks[idx];
+      const copy = {
+        ...src,
+        id: tracks.length + 1,
+        name: `${src.name} Copy`,
+        armed: false,
+        takes: src.takes.map(tk => ({ ...tk }))
+      };
+      tracks.push(copy);
+      renderTracks();
+      showToast(`Duplicated "${src.name}"`);
+      closeTrackMenu();
+    }
+    function tmOpenFx() {
+      closeTrackMenu();
+      switchTab('fx');
+    }
+    function tmCycleColor() {
+      const idx = activeTrackMenuIdx;
+      if (idx < 0) return;
+      const t = tracks[idx];
+      const cur = palette.indexOf(t.color);
+      t.color = palette[(cur + 1) % palette.length];
+      document.getElementById('tmColorDot').style.background = t.color;
+      renderTracks();
+      showToast(`${t.name} color updated`);
+    }
+    function tmCycleFxVisual() {
+      const idx = activeTrackMenuIdx;
+      if (idx < 0) return;
+      cycleTrackFx(idx);
+    }
+    function tmExportStem() {
+      const idx = activeTrackMenuIdx;
+      const name = idx >= 0 ? tracks[idx].name : 'Track';
+      closeTrackMenu();
+      showToast(`Exporting 32-bit stem: ${name}.wav`);
+    }
+    function tmClearClip() {
+      const idx = activeTrackMenuIdx;
+      if (idx < 0) return;
+      tracks[idx].takes = [{ name: 'Take 1', url: null, buffer: null, peaks: null }];
+      tracks[idx].take = 'Take 1';
+      renderTracks();
+      showToast(`Cleared takes on ${tracks[idx].name}`);
+      closeTrackMenu();
+    }
+    function tmDelete() {
+      const idx = activeTrackMenuIdx;
+      if (idx < 0) return;
+      if (tracks.length <= 1) { showToast('Keep at least 1 track'); closeTrackMenu(); return; }
+      const removed = tracks.splice(idx, 1)[0];
+      tracks.forEach((t, i) => t.id = i + 1);
+      renderTracks();
+      showToast(`Deleted "${removed.name}"`);
+      closeTrackMenu();
+    }
+
+    function animateViz() {
+      // 1. Draw Live Microphone Waveform Overlay while Recording
+      const liveCanvas = document.getElementById('liveMicCanvas');
+      if (liveCanvas && isRecording) {
+        const r = liveCanvas.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          liveCanvas.width = r.width;
+          liveCanvas.height = r.height;
+          const ctx = liveCanvas.getContext('2d');
+          ctx.clearRect(0, 0, r.width, r.height);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ff3b5c';
+          ctx.beginPath();
+          if (micAnalyser) {
+            const buf = new Uint8Array(micAnalyser.frequencyBinCount);
+            micAnalyser.getByteTimeDomainData(buf);
+            const slice = r.width / buf.length;
+            let x = 0;
+            for (let i = 0; i < buf.length; i++) {
+              const v = buf[i] / 128.0;
+              const y = (v * r.height) / 2;
+              i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+              x += slice;
+            }
+          } else {
+            const t = performance.now() * 0.02;
+            for (let x = 0; x < r.width; x += 3) {
+              const y = r.height / 2 + Math.sin(x * 0.1 + t) * (r.height * 0.3);
+              x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+          }
+          ctx.stroke();
+        }
+      }
+
+      // 2. Animated Color-Matched Particles on Every Track Lane
+      const speedMult = isRecording ? 2.1 : (isPlaying ? 1.5 : 0.7);
+      const tNow = performance.now() * 0.001;
+      document.querySelectorAll('.track-fx-canvas[data-track-id]').forEach(canvas => {
+        const tid = parseInt(canvas.getAttribute('data-track-id'), 10);
+        const tr = tracks.find(x => x.id === tid);
+        if (!tr || tr.frozen || tr.fxType === 'off') {
+          const cx = canvas.getContext('2d');
+          cx.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+        const r = canvas.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return;
+        if (canvas.width !== Math.round(r.width) || canvas.height !== Math.round(r.height)) {
+          canvas.width = Math.round(r.width);
+          canvas.height = Math.round(r.height);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (!trackParticles[tid] || trackParticles[tid].length === 0) {
+          trackParticles[tid] = Array.from({ length: 10 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            s: 4 + Math.random() * 4.5,
+            vx: (Math.random() - 0.5) * 0.6,
+            vy: 0.35 + Math.random() * 0.85,
+            ph: Math.random() * Math.PI * 2,
+            rot: Math.random() * Math.PI * 2
+          }));
+        }
+
+        const baseAlpha = isPlaying || isRecording ? 0.88 : 0.62;
+        ctx.save();
+
+        trackParticles[tid].forEach(p => {
+          ctx.save();
+          ctx.globalAlpha = baseAlpha;
+
+          if (tr.fxType === 'rain') {
+            p.y += p.vy * 3.2 * speedMult;
+            p.x += 0.55 * speedMult;
+            const grad = ctx.createLinearGradient(p.x, p.y - 10, p.x, p.y);
+            grad.addColorStop(0, 'rgba(255,255,255,0)');
+            grad.addColorStop(0.65, tr.color);
+            grad.addColorStop(1, 'rgba(255,255,255,0.9)');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(p.x - 1.5, p.y - 10);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+          } else if (tr.fxType === 'butterflies') {
+            p.x += (0.85 + Math.cos(tNow * 2 + p.ph) * 0.4) * speedMult;
+            p.y += Math.sin(tNow * 3.8 + p.ph) * 1.1;
+            const flap = 0.35 + Math.abs(Math.sin(tNow * 9 + p.ph)) * 0.65;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(Math.sin(tNow * 2 + p.ph) * 0.25);
+
+            // Soft tinted outer wings with delicate white inner sheen
+            ctx.fillStyle = tr.color;
+            ctx.globalAlpha = baseAlpha * 0.62;
+            ctx.beginPath();
+            ctx.ellipse(-p.s * 0.55 * flap, -p.s * 0.2, p.s * 0.65 * flap, p.s * 0.42, -0.45, 0, Math.PI * 2);
+            ctx.ellipse(p.s * 0.55 * flap, -p.s * 0.2, p.s * 0.65 * flap, p.s * 0.42, 0.45, 0, Math.PI * 2);
+            ctx.ellipse(-p.s * 0.4 * flap, p.s * 0.35, p.s * 0.42 * flap, p.s * 0.3, -0.7, 0, Math.PI * 2);
+            ctx.ellipse(p.s * 0.4 * flap, p.s * 0.35, p.s * 0.42 * flap, p.s * 0.3, 0.7, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+            ctx.globalAlpha = baseAlpha * 0.75;
+            ctx.beginPath();
+            ctx.ellipse(-p.s * 0.45 * flap, -p.s * 0.18, p.s * 0.3 * flap, p.s * 0.18, -0.45, 0, Math.PI * 2);
+            ctx.ellipse(p.s * 0.45 * flap, -p.s * 0.18, p.s * 0.3 * flap, p.s * 0.18, 0.45, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Dark delicate body
+            ctx.fillStyle = 'rgba(20,20,28,0.85)';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.s * 0.13, p.s * 0.52, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (tr.fxType === 'snowflakes') {
+            p.y += p.vy * 0.9 * speedMult;
+            p.x += Math.sin(tNow * 1.4 + p.ph) * 0.45;
+            p.rot += 0.008 * speedMult;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            // Crisp white crystal tinted softly with track color
+            ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+            ctx.shadowColor = tr.color;
+            ctx.shadowBlur = 5;
+            ctx.lineWidth = 1.1;
+            ctx.lineCap = 'round';
+            for (let a = 0; a < 6; a++) {
+              ctx.rotate(Math.PI / 3);
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(0, -p.s);
+              ctx.moveTo(0, -p.s * 0.6);
+              ctx.lineTo(-p.s * 0.28, -p.s * 0.82);
+              ctx.moveTo(0, -p.s * 0.6);
+              ctx.lineTo(p.s * 0.28, -p.s * 0.82);
+              ctx.stroke();
+            }
+          } else if (tr.fxType === 'leaves') {
+            p.y += p.vy * 0.8 * speedMult;
+            p.x += Math.sin(tNow * 1.8 + p.ph) * 0.9;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(Math.sin(tNow * 1.8 + p.ph) * 0.85);
+            // Natural green-tinted leaf blended with track color
+            const lg = ctx.createLinearGradient(-p.s, 0, p.s, 0);
+            lg.addColorStop(0, 'rgba(220,255,230,0.65)');
+            lg.addColorStop(0.55, tr.color);
+            lg.addColorStop(1, 'rgba(20,40,30,0.65)');
+            ctx.fillStyle = lg;
+            ctx.globalAlpha = baseAlpha * 0.78;
+            ctx.beginPath();
+            ctx.moveTo(-p.s, 0);
+            ctx.quadraticCurveTo(0, -p.s * 0.7, p.s, 0);
+            ctx.quadraticCurveTo(0, p.s * 0.7, -p.s, 0);
+            ctx.fill();
+            // Center vein
+            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(-p.s * 0.9, 0);
+            ctx.lineTo(p.s * 0.85, 0);
+            ctx.stroke();
+          } else if (tr.fxType === 'petals') {
+            p.y += p.vy * 0.75 * speedMult;
+            p.x += Math.sin(tNow * 2.1 + p.ph) * 0.95;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(Math.sin(tNow * 2 + p.ph) * 1.1);
+            const pg = ctx.createRadialGradient(0, -p.s * 0.2, 0.5, 0, 0, p.s);
+            pg.addColorStop(0, 'rgba(255,255,255,0.88)');
+            pg.addColorStop(0.65, tr.color);
+            pg.addColorStop(1, 'rgba(255,255,255,0.2)');
+            ctx.fillStyle = pg;
+            ctx.globalAlpha = baseAlpha * 0.72;
+            ctx.beginPath();
+            ctx.moveTo(0, p.s * 0.75);
+            ctx.bezierCurveTo(-p.s * 0.85, 0, -p.s * 0.55, -p.s * 0.85, 0, -p.s * 0.4);
+            ctx.bezierCurveTo(p.s * 0.55, -p.s * 0.85, p.s * 0.85, 0, 0, p.s * 0.75);
+            ctx.fill();
+          } else if (tr.fxType === 'sparkles') {
+            p.x += Math.sin(tNow * 0.9 + p.ph) * 0.35 * speedMult;
+            p.y += Math.cos(tNow * 1.1 + p.ph) * 0.3 * speedMult;
+            const pulse = 0.45 + Math.abs(Math.sin(tNow * 3.5 + p.ph)) * 0.55;
+            const r = p.s * 0.85 * pulse;
+            ctx.translate(p.x, p.y);
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.shadowColor = tr.color;
+            ctx.shadowBlur = 7;
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.quadraticCurveTo(0, 0, 0, r);
+            ctx.quadraticCurveTo(0, 0, -r, 0);
+            ctx.quadraticCurveTo(0, 0, 0, -r);
+            ctx.fill();
+          } else {
+            // Fireflies: warm white core with tinted halo
+            p.x += Math.sin(tNow * 1.2 + p.ph) * 0.5 * speedMult;
+            p.y += Math.cos(tNow * 1.4 + p.ph) * 0.4 * speedMult;
+            const pulse = 0.35 + Math.abs(Math.sin(tNow * 2.8 + p.ph)) * 0.65;
+            const g = ctx.createRadialGradient(p.x, p.y, 0.4, p.x, p.y, p.s * 1.4);
+            g.addColorStop(0, 'rgba(255,255,240,0.95)');
+            g.addColorStop(0.45, tr.color);
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = g;
+            ctx.globalAlpha = pulse;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.s * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+
+          if (p.y > canvas.height + 10) { p.y = -8; p.x = Math.random() * canvas.width; }
+          if (p.x > canvas.width + 10) { p.x = -8; p.y = Math.random() * canvas.height; }
+          if (p.x < -10) { p.x = canvas.width + 8; }
+        });
+        ctx.restore();
+      });
+
+      // 3. 9:16 Visualizer Preview
+      const c = document.getElementById('vizCanvas');
+      if (c) {
+        const r = c.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          c.width = r.width; c.height = r.height;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#090a10'; ctx.fillRect(0, 0, r.width, r.height);
+          const cols = ['#00e5ff','#a855f7','#ff3b5c','#f59e0b','#10b981'];
+          const t = performance.now() * 0.007;
+          for (let i = 0; i < 12; i++) {
+            const bh = (isPlaying ? 0.35 + Math.abs(Math.sin(t + i))*0.55 : 0.15) * r.height * 0.4;
+            ctx.fillStyle = cols[i % cols.length];
+            ctx.fillRect(8 + i * ((r.width - 16)/12), r.height * 0.45 - bh/2, 6, bh);
+          }
+          // Subtle floating particles synced inside 9:16 video preview
+          for (let i = 0; i < 8; i++) {
+            ctx.fillStyle = cols[i % cols.length];
+            ctx.globalAlpha = 0.65;
+            ctx.beginPath();
+            ctx.arc(((i * 31 + t * 12) % r.width), ((i * 47 + t * 18) % r.height), 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 9px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(activeLyricLine.slice(0, 18), r.width/2, r.height * 0.8);
+        }
+      }
+      requestAnimationFrame(animateViz);
+    }
+
+    window.onload = function () {
+      renderTracks();
+      renderAutoPitchEffects();
+      renderMasteringPresets();
+      renderFx();
+      renderAutoSvg();
+      setupPitchEvents();
+      animateViz();
+    };
+  </script>
+</body>
+</html>
+```
